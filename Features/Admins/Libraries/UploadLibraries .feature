@@ -201,3 +201,34 @@ Scenario: Verify that user can click on X button in Library
 	And user click on x button
 	Then user redirected to "Library & Resources" page
 	
+
+Scenario: Admin Publish or Draft user in Library
+	When user click on "Library" menus
+	And user click on the three parallel lines
+	And user click on publish or unpublish
+	Then A message should be displayed "Resource"
+
+Scenario: Admin delete user in Library
+	When user click on "Library" menus
+	And user click on the three parallel lines
+	And user click on delete 
+	And user click on "Delete" button
+	Then A message should be displayed "Resource deleted"
+
+Scenario: Admin cancel delete user in Library
+	When user click on "Library" menus
+	And user click on the three parallel lines
+	And user click on delete 
+	And user click on "Cancel" button
+	Then A message should be displayed "Test Title"
+
+Scenario: Admin Open file URL user in Library
+	When user click on "Library" menus
+	And user click on the three parallel lines
+	And user click on Open file URL
+	Then User view the Open file URL
+
+Scenario: Admin eye icon user in Library
+	When user click on "Library" menus
+	And user click on the eye icon parallel lines
+	Then User view the Open file

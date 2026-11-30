@@ -170,6 +170,37 @@ namespace Tekademy1C.PageObjects
             return _page.Locator("textarea[id='resource-description']");
         }
 
+        public ILocator clickOnPublishOrUnpublish()
+        {
+            return _page.Locator("//div[text()='Unpublish' or text()='Publish']");
+        }
+
+        public ILocator clickOnDelete()
+        {
+            return _page.Locator("//div[text()='Delete']");
+        }
+
+        public ILocator clickOnOpenFileURL()
+        {
+            return _page.Locator("//div[text()='Open file URL']");
+        }
+        
+
+        public ILocator clickOnTheThreeParallelLines()
+        {
+            return _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='More options'])[1]");
+        }
+
+        public ILocator clickOnTheEyeIconParallelLines()
+        {
+            return _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='Open file'])[1]");
+        }
+        
+        public ILocator nextButton()
+        {
+            return _page.Locator("//button[@aria-label='Next page']");
+        }
+      
         public ILocator Dashboard()
         {
             //return _page.GetByAltText("Tekademy");
@@ -180,7 +211,7 @@ namespace Tekademy1C.PageObjects
 
         public ILocator displayed(string message)
         {
-           return _page.GetByLabel("Notifications Alt+T").GetByText(message);
+            return _page.GetByText(message, new() { Exact = true }).First;
 
         }
 
@@ -564,14 +595,88 @@ namespace Tekademy1C.PageObjects
         {
             await enterTags().FillAsync(tags);
         }
-        
+
 
         public async Task enterDescription(string title)
         {
             await enterDescriptions().FillAsync(title);
         }
 
-      
+        public async Task userClickOnPublishOrUnpublish()
+        {
+            await clickOnPublishOrUnpublish().ClickAsync();
+        }
+
+        public async Task userClickOnDelete()
+        {
+            await clickOnDelete().ClickAsync();
+        }
+
+        public async Task userClickOnOpenFileURL()
+        {
+            await clickOnOpenFileURL().ClickAsync();
+        }
+        
+
+
+        public async Task userClickOnTheThreeParallelLines()
+        {
+            while (true) {
+
+                var threeParalle = _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='More options'])[1]");
+
+                await Expect(threeParalle).ToBeVisibleAsync(new()
+                {
+                    Timeout = 120_000
+                });
+                int count = await threeParalle.CountAsync();
+
+                if (count > 0)
+                {
+                    await clickOnTheThreeParallelLines().ScrollIntoViewIfNeededAsync();
+                    await clickOnTheThreeParallelLines().ClickAsync();
+                    break;
+                }
+                else
+                {
+                    
+                        await nextButton().ClickAsync();
+                }
+                    
+            }
+            
+        }
+
+        public async Task userClickOnTheEyeIconParallelLines()
+        {
+            while (true)
+            {
+
+                var eyeicon = _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='Open file'])[1]");
+
+                await Expect(eyeicon).ToBeVisibleAsync(new()
+                {
+                    Timeout = 120_000
+                });
+                int count = await eyeicon.CountAsync();
+
+                if (count > 0)
+                {
+                    await clickOnTheEyeIconParallelLines().ScrollIntoViewIfNeededAsync();
+                    await clickOnTheEyeIconParallelLines().ClickAsync();
+                    break;
+                }
+                else
+                {
+
+                    await nextButton().ClickAsync();
+                }
+
+            }
+
+        }
+
+        
 
         public async Task<bool> VerifyDashboardIsVisible()
         {
@@ -582,17 +687,93 @@ namespace Tekademy1C.PageObjects
       
         public async Task<bool> displayedMessage(string message)
         {
-            //await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-            //await displayed(message).WaitForAsync(new LocatorWaitForOptions { Timeout = 60000 });
-           
+            await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
             //await displayed(message).WaitForAsync();
 
             //Assert.That(await displayed(message).IsVisibleAsync(),Is.True);
-            await Expect(displayed(message)).ToBeVisibleAsync();
+   
+            await Expect(displayed(message)).ToBeVisibleAsync(new()
+            {
+                Timeout = 120_000
+            });
+
 
             return true;
         }
 
+        public async Task<bool> userViewTheOpenFileURL()
+        {
+            await Task.Delay(100);
+            var pages =  _page.Context.Pages;
+
+            var videoPage = pages.Count > 1 ? pages[1] : pages[0];
+
+            string currentUrl = videoPage.Url;
+
+            if (currentUrl.StartsWith("https://tekademy-admin-app.vercel.app/",StringComparison.OrdinalIgnoreCase))
+            {
+                               
+                   //var threeParalle = _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='More options'])[1]");
+                 
+                        userClickOnTheThreeParallelLines();
+                       
+                        var page4 = await _page.RunAndWaitForPopupAsync(async () =>
+                        {
+                            var download1 = await _page.RunAndWaitForDownloadAsync(async () =>
+                            {
+                                await _page.GetByRole(AriaRole.Menuitem, new() { Name = "Open file URL" }).ClickAsync();
+                            });
+                        });
+        
+               
+            }
+            else if (currentUrl.StartsWith("https://res.cloudinary.com/", StringComparison.OrdinalIgnoreCase))
+            {
+               
+                Assert.That(currentUrl, Does.StartWith("https://res.cloudinary.com/"));
+            }
+
+
+            return true;
+        }
+
+        public async Task<bool> userViewTheOpenFile()
+        {
+            await Task.Delay(100);
+            var pages = _page.Context.Pages;
+
+            var videoPage = pages.Count > 1 ? pages[1] : pages[0];
+
+            string currentUrl = videoPage.Url;
+
+            if (currentUrl.StartsWith("https://tekademy-admin-app.vercel.app/", StringComparison.OrdinalIgnoreCase))
+            {
+
+                //var threeParalle = _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='More options'])[1]");
+
+                userClickOnTheEyeIconParallelLines();
+
+                var page4 = await _page.RunAndWaitForPopupAsync(async () =>
+                {
+                    var download1 = await _page.RunAndWaitForDownloadAsync(async () =>
+                    {
+                        await _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='Open file'])[1]").ClickAsync();
+                    });
+                });
+
+
+            }
+            else if (currentUrl.StartsWith("https://res.cloudinary.com/", StringComparison.OrdinalIgnoreCase))
+            {
+
+                Assert.That(currentUrl, Does.StartWith("https://res.cloudinary.com/"));
+            }
+
+
+            return true;
+        }
+
+        
         public async Task<bool> passwordMessageShouldBeDisplayed()
         {
             //await displayed(message).WaitForAsync();

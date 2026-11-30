@@ -190,6 +190,36 @@ namespace Tekademy1C_.StepDefinitions
             await _tekademypage.clickMenus(menus);
         }
 
+        [When("user click on the three parallel lines")]
+        public async Task WhenUserClickOnTheThreeParallelLines()
+        {
+            await _tekademypage.userClickOnTheThreeParallelLines();
+        }
+
+        [When("user click on the eye icon parallel lines")]
+        public async Task WhenUserClickOnTheEyeIconParallelLines()
+        {
+            await _tekademypage.userClickOnTheEyeIconParallelLines();
+        }
+
+        [When("user click on publish or unpublish")]
+        public async Task WhenUserClickOnPublishOrUnpublish()
+        {
+            await _tekademypage.userClickOnPublishOrUnpublish();
+        }
+
+        [When("user click on delete")]
+        public async Task WhenUserClickOnDelete()
+        {
+            await _tekademypage.userClickOnDelete();
+        }
+
+        [When("user click on Open file URL")]
+        public async Task WhenUserClickOnOpenFileURL()
+        {
+            await _tekademypage.userClickOnOpenFileURL();
+        }
+
         [When("user select categories")]
         public async Task WhenUserSelectCategories()
         {
@@ -285,6 +315,19 @@ namespace Tekademy1C_.StepDefinitions
         {
             await _tekademypage.displayedMessage(message);
         }
+
+        [Then("User view the Open file URL")]
+        public async Task ThenUserViewTheOpenFileURL()
+        {
+            await _tekademypage.userViewTheOpenFileURL();
+        }
+
+        [Then("User view the Open file")]
+        public async Task ThenUserViewTheOpenFile()
+        {
+            await _tekademypage.userViewTheOpenFile();
+        }
+
 
         [Then("A password message should be displayed {string}")]
         public async Task ThenAPasswordMessageShouldBeDisplayed(string p0)
