@@ -195,6 +195,11 @@ namespace Tekademy1C.PageObjects
         {
             return _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='Open file'])[1]");
         }
+
+        public ILocator enterTitleOrUrlInSearchBarAs()
+        {
+            return _page.Locator("//input[@placeholder='Search resources by title or URL...']");
+        }
         
         public ILocator nextButton()
         {
@@ -676,6 +681,17 @@ namespace Tekademy1C.PageObjects
 
         }
 
+        string library;
+        public async Task userEnterTitleOrUrlInSearchBarAs(string tittle)
+        {
+           
+                
+                    await enterTitleOrUrlInSearchBarAs().FillAsync(tittle);
+           
+                library = await enterTitleOrUrlInSearchBarAs().GetAttributeAsync("value");
+
+        }
+
         
 
         public async Task<bool> VerifyDashboardIsVisible()
@@ -773,7 +789,29 @@ namespace Tekademy1C.PageObjects
             return true;
         }
 
+        public async Task<bool> userViewTheResultOnColumn(string column)
+        {
+            await Task.Delay(1000);
+            var rows = _page.Locator($"//table[@data-slot='table']/tbody/tr/td[position() = count(//table[@data-slot='table']//th[normalize-space()='{column}']/preceding-sibling::th) + 1]");
+
+            int count = await rows.CountAsync();
+
+            for (int i = 0; i < count; i++)
+            {
+                var rowText = await rows.Nth(i).InnerTextAsync();
+
+                Assert.That(
+                    rowText,
+                    Is.EqualTo(library),
+                    $"Expected Student User in row {i + 1}, but found: {rowText}"
+                );
+            }
+
+            return true;
+        }
+
         
+
         public async Task<bool> passwordMessageShouldBeDisplayed()
         {
             //await displayed(message).WaitForAsync();

@@ -202,6 +202,13 @@ namespace Tekademy1C_.StepDefinitions
             await _tekademypage.userClickOnTheEyeIconParallelLines();
         }
 
+        [When("user enter title or url  in search bar as {string}")]
+        public async Task WhenUserEnterTitleOrUrlInSearchBarAs(string tittle)
+        {
+            await _tekademypage.userEnterTitleOrUrlInSearchBarAs(tittle);
+        }
+
+
         [When("user click on publish or unpublish")]
         public async Task WhenUserClickOnPublishOrUnpublish()
         {
@@ -328,6 +335,11 @@ namespace Tekademy1C_.StepDefinitions
             await _tekademypage.userViewTheOpenFile();
         }
 
+        [Then("User view the result on {string} column")]
+        public async Task ThenUserViewTheResultOnColumn(string column)
+        {
+            await _tekademypage.userViewTheResultOnColumn(column);
+        }
 
         [Then("A password message should be displayed {string}")]
         public async Task ThenAPasswordMessageShouldBeDisplayed(string p0)

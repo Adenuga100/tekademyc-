@@ -232,3 +232,8 @@ Scenario: Admin eye icon user in Library
 	When user click on "Library" menus
 	And user click on the eye icon parallel lines
 	Then User view the Open file
+
+Scenario: Admin Search resources by title or URL user in Library
+	When user click on "Library" menus
+	And user enter title or url  in search bar as 'Test Title'
+	Then User view the result on 'Resource' column
