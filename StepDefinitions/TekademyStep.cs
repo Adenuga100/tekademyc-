@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Reqnroll;
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -227,6 +228,62 @@ namespace Tekademy1C_.StepDefinitions
             await _tekademypage.clickMenus(menus);
         }
 
+        [When("user click on the three parallel lines")]
+        public async Task WhenUserClickOnTheThreeParallelLines()
+        {
+            await _tekademypage.userClickOnTheThreeParallelLines();
+        }
+
+        [When("user click on the eye icon parallel lines")]
+        public async Task WhenUserClickOnTheEyeIconParallelLines()
+        {
+            await _tekademypage.userClickOnTheEyeIconParallelLines();
+        }
+
+        [When("user enter title or url  in search bar as {string}")]
+        public async Task WhenUserEnterTitleOrUrlInSearchBarAs(string tittle)
+        {
+            await _tekademypage.userEnterTitleOrUrlInSearchBarAs(tittle);
+        }
+
+        [When("user select any types")]
+        public async Task WhenUserSelectAnyTypes()
+        {
+            await _tekademypage.userSelectAnyTypes();
+        }
+
+        [When("user select any Category")]
+        public async Task WhenUserSelectAnyCategory()
+        {
+            await _tekademypage.userSelectAnyCategory();
+        }
+
+
+        [When("user select any Status")]
+        public async Task WhenUserSelectAnyStatus()
+        {
+            await _tekademypage.userSelectAnyStatus();
+        }
+
+
+        [When("user click on publish or unpublish")]
+        public async Task WhenUserClickOnPublishOrUnpublish()
+        {
+            await _tekademypage.userClickOnPublishOrUnpublish();
+        }
+
+        [When("user click on delete")]
+        public async Task WhenUserClickOnDelete()
+        {
+            await _tekademypage.userClickOnDelete();
+        }
+
+        [When("user click on Open file URL")]
+        public async Task WhenUserClickOnOpenFileURL()
+        {
+            await _tekademypage.userClickOnOpenFileURL();
+        }
+
         [When("user select categories")]
         public async Task WhenUserSelectCategories()
         {
@@ -344,6 +401,30 @@ namespace Tekademy1C_.StepDefinitions
         public async Task ThenAMessageShouldBeDisplayed(string message)
         {
             await _tekademypage.displayedMessage(message);
+        }
+
+        [Then("User view the Open file URL")]
+        public async Task ThenUserViewTheOpenFileURL()
+        {
+            await _tekademypage.userViewTheOpenFileURL();
+        }
+
+        [Then("User view the Open file")]
+        public async Task ThenUserViewTheOpenFile()
+        {
+            await _tekademypage.userViewTheOpenFile();
+        }
+
+        [Then("User view the result on {string} column")]
+        public async Task ThenUserViewTheResultOnColumn(string column)
+        {
+            await _tekademypage.userViewTheResultOnColumn(column);
+        }
+
+        [Then("User view the results on {string} column")]
+        public async Task ThenUserViewTheResultsOnColumn(string columns)
+        {
+            await _tekademypage.userViewTheResultsOnColumn(columns);
         }
 
         [Then("user verify the picked role is equal to the role on the user management page")]

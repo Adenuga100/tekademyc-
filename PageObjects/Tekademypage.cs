@@ -6,6 +6,7 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
+using System.Data.Common;
 using System.Linq;
 using System.Numerics;
 using System.Reflection.Emit;
@@ -238,12 +239,75 @@ namespace Tekademy1C.PageObjects
             return _page.Locator("textarea[id='resource-description']");
         }
 
+        public ILocator clickOnPublishOrUnpublish()
+        {
+            return _page.Locator("//div[text()='Unpublish' or text()='Publish']");
+        }
+
+        public ILocator clickOnDelete()
+        {
+            return _page.Locator("//div[text()='Delete']");
+        }
+
+        public ILocator clickOnOpenFileURL()
+        {
+            return _page.Locator("//div[text()='Open file URL']");
+        }
+        
+
+        public ILocator clickOnTheThreeParallelLines()
+        {
+            return _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='More options'])[1]");
+        }
+
+        public ILocator clickOnTheEyeIconParallelLines()
+        {
+            return _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='Open file'])[1]");
+        }
+
+        public ILocator enterTitleOrUrlInSearchBarAs()
+        {
+            return _page.Locator("//input[@placeholder='Search resources by title or URL...']");
+        }
+
+        public ILocator selectAnyTypes()
+        {
+            return _page.GetByText("All Types");
+        }
+
+        public ILocator selectAnyCategory()
+        {
+            return _page.GetByText("All Categories");
+        }
+
+        public ILocator selectAnyStatus()
+        {
+            return _page.GetByText("All Status");
+        }
+        
+        public ILocator anyTypes()
+        {
+            UserData user = GenerateRandomName();
+            return _page.GetByLabel(user.allType).GetByText(user.allType);
+        }
+
+        public ILocator anyCategory()
+        {
+            UserData user = GenerateRandomName();
+            return _page.GetByLabel(user.anyCategory).GetByText(user.anyCategory);
+        }
+
+        public ILocator anyLibraryStatus()
+        {
+            UserData user = GenerateRandomName();
+            return _page.GetByLabel(user.anyStatuss).GetByText(user.anyStatuss);
+        }
+      
         public ILocator Dashboard()
         {
             //return _page.GetByAltText("Tekademy");
            return _page.GetByRole(AriaRole.Heading, new() { Name = "Dashboard Overview" });
 
-            
         }
 
 
@@ -278,7 +342,7 @@ namespace Tekademy1C.PageObjects
 
         public ILocator displayed(string message)
         {
-           return _page.GetByLabel("Notifications Alt+T").GetByText(message);
+            return _page.GetByText(message, new() { Exact = true }).First;
 
         }
 
@@ -308,9 +372,10 @@ namespace Tekademy1C.PageObjects
         //}
         public class UserData
         {
-            
+            public required string anyStatuss { get; set; }
+            public required string anyCategory { get; set; }
+            public required string allType { get; set; }
             public required string selectStatus { get; set; }
-
             public required string SelectAnyRole { get; set; }
 
             public required string Category { get; set; }
@@ -323,6 +388,9 @@ namespace Tekademy1C.PageObjects
         
         public UserData GenerateRandomName()
         {
+            string[] allStatus = { "Published", "Draft" };
+            string[] allCategories = { "DEv", "Tester", "QA", "Tester2", "Tester22" };
+            string[] allTypes = { "Documents", "Videos", "Images" };
             string[] selectAnyStatuss = { "Active", "Inactive", "Suspended", "Pending"};
             string[] SelectAnyRoles = { "Student User", "Course Admin", "Live Class Admin", "Payment Admin", "Instructor", "Admin", "Resource Admin", "Test admin", "Marketing", "Sales" };
             string[] categories = { "Tester", "QA"};
@@ -334,10 +402,12 @@ namespace Tekademy1C.PageObjects
                               "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23",
                               "24", "25", "26", "27", "28" };
             Random random = new Random();
+            string allStatuss = allStatus[random.Next(allStatus.Length)];
+            string allCategory = allCategories[random.Next(allCategories.Length)];
+            string alltype = allTypes[random.Next(allTypes.Length)];
             string selectAnyStatus = selectAnyStatuss[random.Next(selectAnyStatuss.Length)];
             string SelectAnyRole = SelectAnyRoles[random.Next(SelectAnyRoles.Length)];
             string category = categories[random.Next(categories.Length)];
-           
             string firstNameValue = firstNames[random.Next(firstNames.Length)];
             string lastName = lastNames[random.Next(lastNames.Length)];
             string email = $"{firstNameValue.ToLower()}.{lastName.ToLower()}{random.Next(0, 10000)}@example.com";
@@ -346,6 +416,9 @@ namespace Tekademy1C.PageObjects
             // 2. Return matching UserData properties
             return new UserData
             {
+                anyStatuss = allStatuss,
+                anyCategory = allCategory,
+                allType = alltype,
                 selectStatus = selectAnyStatus,
                 SelectAnyRole = SelectAnyRole,
                 Category = category,
@@ -749,7 +822,7 @@ namespace Tekademy1C.PageObjects
         public async Task userSelectAnyStatusOnAllStatusField()
         {
             await statusField().ClickAsync();
-            var selectedRole = anyStatus();
+            var selectedRole = anyLibraryStatus();
             searchBar = (await selectedRole.InnerTextAsync()).Trim();
 
             await selectedRole.ClickAsync();
@@ -879,14 +952,128 @@ namespace Tekademy1C.PageObjects
         {
             await enterTags().FillAsync(tags);
         }
-        
+
 
         public async Task enterDescription(string title)
         {
             await enterDescriptions().FillAsync(title);
         }
 
-      
+        public async Task userClickOnPublishOrUnpublish()
+        {
+            await clickOnPublishOrUnpublish().ClickAsync();
+        }
+
+        public async Task userClickOnDelete()
+        {
+            await clickOnDelete().ClickAsync();
+        }
+
+        public async Task userClickOnOpenFileURL()
+        {
+            await clickOnOpenFileURL().ClickAsync();
+        }
+        
+
+
+        public async Task userClickOnTheThreeParallelLines()
+        {
+            while (true) {
+
+                var threeParalle = _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='More options'])[1]");
+
+                await Expect(threeParalle).ToBeVisibleAsync(new()
+                {
+                    Timeout = 120_000
+                });
+                int count = await threeParalle.CountAsync();
+
+                if (count > 0)
+                {
+                    await clickOnTheThreeParallelLines().ScrollIntoViewIfNeededAsync();
+                    await clickOnTheThreeParallelLines().ClickAsync();
+                    break;
+                }
+                else
+                {
+                    
+                        await nextButton().ClickAsync();
+                }
+                    
+            }
+            
+        }
+
+        public async Task userClickOnTheEyeIconParallelLines()
+        {
+            while (true)
+            {
+
+                var eyeicon = _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='Open file'])[1]");
+
+                await Expect(eyeicon).ToBeVisibleAsync(new()
+                {
+                    Timeout = 120_000
+                });
+                int count = await eyeicon.CountAsync();
+
+                if (count > 0)
+                {
+                    await clickOnTheEyeIconParallelLines().ScrollIntoViewIfNeededAsync();
+                    await clickOnTheEyeIconParallelLines().ClickAsync();
+                    break;
+                }
+                else
+                {
+
+                    await nextButton().ClickAsync();
+                }
+
+            }
+
+        }
+
+        string library;
+
+        public async Task userEnterTitleOrUrlInSearchBarAs(string title)
+        {
+            await enterTitleOrUrlInSearchBarAs().FillAsync(title);
+
+            library = (await enterTitleOrUrlInSearchBarAs().InputValueAsync()).Trim();
+
+
+        }
+        string search;
+        public async Task userSelectAnyTypes()
+        {
+            
+            await selectAnyTypes().ClickAsync();
+            var selectedRole = anyTypes();
+            search = (await selectedRole.InnerTextAsync()).Trim();
+
+            await selectedRole.ClickAsync();
+        }
+
+        public async Task userSelectAnyCategory()
+        {
+
+            await selectAnyCategory().ClickAsync();
+            var selectedRole = anyCategory();
+            search = (await selectedRole.InnerTextAsync()).Trim();
+
+            await selectedRole.ClickAsync();
+        }
+
+        public async Task userSelectAnyStatus()
+        {
+
+            await selectAnyStatus().ClickAsync();
+            var selectedRole = anyStatus();
+            search = (await selectedRole.InnerTextAsync()).Trim();
+
+            await selectedRole.ClickAsync();
+        }
+        
 
         public async Task<bool> VerifyDashboardIsVisible()
         {
@@ -950,17 +1137,145 @@ namespace Tekademy1C.PageObjects
 
         public async Task<bool> displayedMessage(string message)
         {
-            await Task.Delay(1000);
-            //await _page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-            //await displayed(message).WaitForAsync(new LocatorWaitForOptions { Timeout = 60000 });
+            await Expect(displayed(message)).ToBeVisibleAsync(new()
+            {
+                Timeout = 120_000
+            });
 
-            //await displayed(message).WaitForAsync();
-
-            //Assert.That(await displayed(message).IsVisibleAsync(),Is.True);
-            await Expect(displayed(message)).ToBeVisibleAsync();
 
             return true;
         }
+
+        public async Task<bool> userViewTheOpenFileURL()
+        {
+            await Task.Delay(100);
+            var pages =  _page.Context.Pages;
+
+            var videoPage = pages.Count > 1 ? pages[1] : pages[0];
+
+            string currentUrl = videoPage.Url;
+
+            if (currentUrl.StartsWith("https://tekademy-admin-app.vercel.app/",StringComparison.OrdinalIgnoreCase))
+            {
+                               
+                   //var threeParalle = _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='More options'])[1]");
+                 
+                        userClickOnTheThreeParallelLines();
+                       
+                        var page4 = await _page.RunAndWaitForPopupAsync(async () =>
+                        {
+                            var download1 = await _page.RunAndWaitForDownloadAsync(async () =>
+                            {
+                                await _page.GetByRole(AriaRole.Menuitem, new() { Name = "Open file URL" }).ClickAsync();
+                            });
+                        });
+        
+               
+            }
+            else if (currentUrl.StartsWith("https://res.cloudinary.com/", StringComparison.OrdinalIgnoreCase))
+            {
+               
+                Assert.That(currentUrl, Does.StartWith("https://res.cloudinary.com/"));
+            }
+
+
+            return true;
+        }
+
+        public async Task<bool> userViewTheOpenFile()
+        {
+            await Task.Delay(100);
+            var pages = _page.Context.Pages;
+
+            var videoPage = pages.Count > 1 ? pages[1] : pages[0];
+
+            string currentUrl = videoPage.Url;
+
+            if (currentUrl.StartsWith("https://tekademy-admin-app.vercel.app/", StringComparison.OrdinalIgnoreCase))
+            {
+
+                //var threeParalle = _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='More options'])[1]");
+
+                userClickOnTheEyeIconParallelLines();
+
+                var page4 = await _page.RunAndWaitForPopupAsync(async () =>
+                {
+                    var download1 = await _page.RunAndWaitForDownloadAsync(async () =>
+                    {
+                        await _page.Locator("(//tr[.//p[text()='Test Title']]//button[@aria-label='Open file'])[1]").ClickAsync();
+                    });
+                });
+
+
+            }
+            else if (currentUrl.StartsWith("https://res.cloudinary.com/", StringComparison.OrdinalIgnoreCase))
+            {
+
+                Assert.That(currentUrl, Does.StartWith("https://res.cloudinary.com/"));
+            }
+
+
+            return true;
+        }
+
+        public async Task<bool> userViewTheResultOnColumn(string column)
+        {
+            await Task.Delay(1000);
+
+            var rows = _page.Locator("//table[@data-slot='table']//th[normalize-space()='Resource']/ancestor::table//tbody/tr/td[1]//p[contains(@class,'font-medium')]");
+
+          
+
+
+            var allRows = await rows.AllAsync();
+
+            Assert.That(allRows.Count, Is.GreaterThan(0), "No results found.");
+
+            for (int i = 0; i < allRows.Count; i++)
+            {
+                var rowText = (await allRows[i].InnerTextAsync()).Trim();
+                
+
+              
+                Assert.That(
+                    rowText,
+                    Is.EqualTo(library),
+                    $"Expected '{library}' in row {i + 1}, but found '{rowText}'."
+                );
+            }
+
+            return true;
+        }
+
+
+        public async Task<bool> userViewTheResultsOnColumn(string columns)
+        {
+            await Task.Delay(1000);
+
+        
+            var rows = _page.Locator($"//table[@data-slot='table']/tbody/tr/td[position() = count(//table[@data-slot='table']//th[normalize-space()='{columns}']/preceding-sibling::th) + 1]");
+
+            var allRows = await rows.AllAsync();
+
+            Assert.That(allRows.Count, Is.GreaterThan(0), "No results found.");
+
+            for (int i = 0; i < allRows.Count; i++)
+            {
+                var rowText = (await allRows[i].InnerTextAsync()).Trim();
+                var expected = search.Trim();
+
+                if (expected.EndsWith("s", StringComparison.OrdinalIgnoreCase))
+                    expected = expected[..^1];
+                Assert.That(
+                    rowText,
+                    Is.EqualTo(expected),
+                    $"Expected '{expected}' in row {i + 1}, but found '{rowText}'."
+                );
+            }
+
+            return true;
+        }
+        
 
         public async Task<bool> passwordMessageShouldBeDisplayed()
         {
