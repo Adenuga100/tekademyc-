@@ -6,10 +6,12 @@ using NUnit.Framework;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
+using System.Data.Common;
 using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
+using static Microsoft.ApplicationInsights.MetricDimensionNames.TelemetryContext;
 using static Microsoft.Playwright.Assertions;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -200,7 +202,40 @@ namespace Tekademy1C.PageObjects
         {
             return _page.Locator("//input[@placeholder='Search resources by title or URL...']");
         }
+
+        public ILocator selectAnyTypes()
+        {
+            return _page.GetByText("All Types");
+        }
+
+        public ILocator selectAnyCategory()
+        {
+            return _page.GetByText("All Categories");
+        }
+
+        public ILocator selectAnyStatus()
+        {
+            return _page.GetByText("All Status");
+        }
         
+        public ILocator anyTypes()
+        {
+            UserData user = GenerateRandomName();
+            return _page.GetByLabel(user.allType).GetByText(user.allType);
+        }
+
+        public ILocator anyCategory()
+        {
+            UserData user = GenerateRandomName();
+            return _page.GetByLabel(user.anyCategory).GetByText(user.anyCategory);
+        }
+
+        public ILocator anyStatus()
+        {
+            UserData user = GenerateRandomName();
+            return _page.GetByLabel(user.anyStatuss).GetByText(user.anyStatuss);
+        }
+
         public ILocator nextButton()
         {
             return _page.Locator("//button[@aria-label='Next page']");
@@ -211,7 +246,6 @@ namespace Tekademy1C.PageObjects
             //return _page.GetByAltText("Tekademy");
            return _page.GetByRole(AriaRole.Heading, new() { Name = "Dashboard Overview" });
 
-            
         }
 
         public ILocator displayed(string message)
@@ -246,6 +280,9 @@ namespace Tekademy1C.PageObjects
         //}
         public class UserData
         {
+            public required string anyStatuss { get; set; }
+            public required string anyCategory { get; set; }
+            public required string allType { get; set; }
 
             public required string Category { get; set; }
             public required string FirstName { get; set; }
@@ -254,9 +291,14 @@ namespace Tekademy1C.PageObjects
             public required string DateOfBirth { get; set; }
             public string Least13DateOfBirth { get; set; } = DateTime.Now.AddYears(-11).ToString("yyyy-MM-dd");
         }
+        
 
         public UserData GenerateRandomName()
         {
+            string[] allStatus = { "Published", "Draft" };
+            string[] allCategories = { "DEv", "Tester", "QA", "Tester2", "Tester22" };
+            string[] allTypes = { "Documents", "Videos", "Images" };
+
             string[] categories = { "Tester", "QA"};
             string[] firstNames = { "Yemi", "Bj", "Alice", "Bob", "Charlie", "David", "Eve", "Frank" };
             string[] lastNames = { "Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis" };
@@ -267,8 +309,10 @@ namespace Tekademy1C.PageObjects
                               "24", "25", "26", "27", "28" };
             Random random = new Random();
 
+            string allStatuss = allStatus[random.Next(allStatus.Length)];
+            string allCategory = allCategories[random.Next(allCategories.Length)];
+            string alltype = allTypes[random.Next(allTypes.Length)];
             string category = categories[random.Next(categories.Length)];
-           
             string firstNameValue = firstNames[random.Next(firstNames.Length)];
             string lastName = lastNames[random.Next(lastNames.Length)];
             string email = $"{firstNameValue.ToLower()}.{lastName.ToLower()}{random.Next(0, 10000)}@example.com";
@@ -277,6 +321,9 @@ namespace Tekademy1C.PageObjects
             // 2. Return matching UserData properties
             return new UserData
             {
+                anyStatuss = allStatuss,
+                anyCategory = allCategory,
+                allType = alltype,
                 Category = category,
                 FirstName = firstNameValue,
                 LastName = lastName,
@@ -682,16 +729,45 @@ namespace Tekademy1C.PageObjects
         }
 
         string library;
-        public async Task userEnterTitleOrUrlInSearchBarAs(string tittle)
+
+        public async Task userEnterTitleOrUrlInSearchBarAs(string title)
         {
-           
-                
-                    await enterTitleOrUrlInSearchBarAs().FillAsync(tittle);
-           
-                library = await enterTitleOrUrlInSearchBarAs().GetAttributeAsync("value");
+            await enterTitleOrUrlInSearchBarAs().FillAsync(title);
+
+            library = (await enterTitleOrUrlInSearchBarAs().InputValueAsync()).Trim();
+
 
         }
+        string search;
+        public async Task userSelectAnyTypes()
+        {
+            
+            await selectAnyTypes().ClickAsync();
+            var selectedRole = anyTypes();
+            search = (await selectedRole.InnerTextAsync()).Trim();
 
+            await selectedRole.ClickAsync();
+        }
+
+        public async Task userSelectAnyCategory()
+        {
+
+            await selectAnyCategory().ClickAsync();
+            var selectedRole = anyCategory();
+            search = (await selectedRole.InnerTextAsync()).Trim();
+
+            await selectedRole.ClickAsync();
+        }
+
+        public async Task userSelectAnyStatus()
+        {
+
+            await selectAnyStatus().ClickAsync();
+            var selectedRole = anyStatus();
+            search = (await selectedRole.InnerTextAsync()).Trim();
+
+            await selectedRole.ClickAsync();
+        }
         
 
         public async Task<bool> VerifyDashboardIsVisible()
@@ -792,24 +868,60 @@ namespace Tekademy1C.PageObjects
         public async Task<bool> userViewTheResultOnColumn(string column)
         {
             await Task.Delay(1000);
-            var rows = _page.Locator($"//table[@data-slot='table']/tbody/tr/td[position() = count(//table[@data-slot='table']//th[normalize-space()='{column}']/preceding-sibling::th) + 1]");
 
-            int count = await rows.CountAsync();
+            var rows = _page.Locator("//table[@data-slot='table']//th[normalize-space()='Resource']/ancestor::table//tbody/tr/td[1]//p[contains(@class,'font-medium')]");
 
-            for (int i = 0; i < count; i++)
+          
+
+
+            var allRows = await rows.AllAsync();
+
+            Assert.That(allRows.Count, Is.GreaterThan(0), "No results found.");
+
+            for (int i = 0; i < allRows.Count; i++)
             {
-                var rowText = await rows.Nth(i).InnerTextAsync();
+                var rowText = (await allRows[i].InnerTextAsync()).Trim();
+                
 
+              
                 Assert.That(
                     rowText,
                     Is.EqualTo(library),
-                    $"Expected Student User in row {i + 1}, but found: {rowText}"
+                    $"Expected '{library}' in row {i + 1}, but found '{rowText}'."
                 );
             }
 
             return true;
         }
 
+
+        public async Task<bool> userViewTheResultsOnColumn(string columns)
+        {
+            await Task.Delay(1000);
+
+        
+            var rows = _page.Locator($"//table[@data-slot='table']/tbody/tr/td[position() = count(//table[@data-slot='table']//th[normalize-space()='{columns}']/preceding-sibling::th) + 1]");
+
+            var allRows = await rows.AllAsync();
+
+            Assert.That(allRows.Count, Is.GreaterThan(0), "No results found.");
+
+            for (int i = 0; i < allRows.Count; i++)
+            {
+                var rowText = (await allRows[i].InnerTextAsync()).Trim();
+                var expected = search.Trim();
+
+                if (expected.EndsWith("s", StringComparison.OrdinalIgnoreCase))
+                    expected = expected[..^1];
+                Assert.That(
+                    rowText,
+                    Is.EqualTo(expected),
+                    $"Expected '{expected}' in row {i + 1}, but found '{rowText}'."
+                );
+            }
+
+            return true;
+        }
         
 
         public async Task<bool> passwordMessageShouldBeDisplayed()

@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Reqnroll;
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -208,6 +209,25 @@ namespace Tekademy1C_.StepDefinitions
             await _tekademypage.userEnterTitleOrUrlInSearchBarAs(tittle);
         }
 
+        [When("user select any types")]
+        public async Task WhenUserSelectAnyTypes()
+        {
+            await _tekademypage.userSelectAnyTypes();
+        }
+
+        [When("user select any Category")]
+        public async Task WhenUserSelectAnyCategory()
+        {
+            await _tekademypage.userSelectAnyCategory();
+        }
+
+
+        [When("user select any Status")]
+        public async Task WhenUserSelectAnyStatus()
+        {
+            await _tekademypage.userSelectAnyStatus();
+        }
+
 
         [When("user click on publish or unpublish")]
         public async Task WhenUserClickOnPublishOrUnpublish()
@@ -339,6 +359,12 @@ namespace Tekademy1C_.StepDefinitions
         public async Task ThenUserViewTheResultOnColumn(string column)
         {
             await _tekademypage.userViewTheResultOnColumn(column);
+        }
+
+        [Then("User view the results on {string} column")]
+        public async Task ThenUserViewTheResultsOnColumn(string columns)
+        {
+            await _tekademypage.userViewTheResultsOnColumn(columns);
         }
 
         [Then("A password message should be displayed {string}")]

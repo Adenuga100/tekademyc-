@@ -237,3 +237,18 @@ Scenario: Admin Search resources by title or URL user in Library
 	When user click on "Library" menus
 	And user enter title or url  in search bar as 'Test Title'
 	Then User view the result on 'Resource' column
+
+Scenario: Admin select Type user in Library
+	When user click on "Library" menus
+	And user select any types 
+	Then User view the results on 'Type' column
+
+Scenario: Admin select Category user in Library
+	When user click on "Library" menus
+	And user select any Category 
+	Then User view the results on 'Category' column
+
+Scenario: Admin select Status user in Library
+	When user click on "Library" menus
+	And user select any Status 
+	Then User view the results on 'Status' column
